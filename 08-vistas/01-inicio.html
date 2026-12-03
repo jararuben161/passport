@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- NAVEGADOR: página de inicio con enlaces a todo el sistema -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>PassPort - Inicio</title>
+  <link rel="stylesheet" href="/01-estilos.css">
+</head>
+<body>
+  <div class="tarjeta">
+    <h2>PassPort</h2>
+
+    <p id="estado">Revisando sesión...</p>
+
+    <p><a href="/pagina-registro">Crear cuenta</a></p>
+    <p><a href="/pagina-login">Iniciar sesión</a></p>
+    <p><a href="/perfil-cookie">Ver mi perfil (cookie)</a></p>
+    <p><a href="/admin/usuarios">Zona de admin: usuarios</a></p>
+    <p><a href="/admin/intentos-fallidos">Zona de admin: intentos fallidos</a></p>
+
+    <button id="botonSalir">Cerrar sesión</button>
+    <p id="mensaje"></p>
+  </div>
+
+  <script>
+    // 1. Buscamos los elementos de la página
+    const estado = document.getElementById("estado");
+    const botonSalir = document.getElementById("botonSalir");
+    const mensaje = document.getElementById("mensaje");
+
+    // 2. Función que averigua si ya hay una sesión iniciada con cookie
+    async function mostrarEstado() {
+      const respuesta = await fetch("/perfil-cookie");
+
+      if (respuesta.status === 200) {
+        const datos = await respuesta.json();
+        estado.textContent = "Sesión iniciada como " + datos.correo + " (" + datos.rol + ")";
+      } else {
+        estado.textContent = "No hay ninguna sesión iniciada";
+      }
+    }
+
+    // 3. La ejecutamos apenas se abre la página
+    mostrarEstado();
+
+    // 4. Cuando aprietan "Cerrar sesión", hacemos esto
+    botonSalir.addEventListener("click", async function () {
+      // 4.1 Pedimos el sello CSRF
+      const pedidoToken = await fetch("/token-csrf");
+      const datosToken = await pedidoToken.json();
+
+      // 4.2 Mandamos el logout con el sello
+      const respuesta = await fetch("/logout", {
+        method: "POST",
+        headers: { "x-csrf-token": datosToken.token },
+      });
+
+      // 4.3 Mostramos lo que respondió el servidor y actualizamos el estado
+      const texto = await respuesta.text();
+      mensaje.textContent = texto;
+      mostrarEstado();
+    });
+  </script>
+</body>
+</html>

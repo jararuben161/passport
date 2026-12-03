@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- NAVEGADOR: formulario de login -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - PassPort</title>
+  <link rel="stylesheet" href="/01-estilos.css">
+</head>
+<body>
+  <div class="tarjeta">
+    <h2>Iniciar sesión</h2>
+
+    <form id="formulario">
+      <label>Correo</label>
+      <input type="text" id="correo">
+
+      <label>Contraseña</label>
+      <input type="password" id="contrasena">
+
+      <label>Tipo de sesión</label>
+      <select id="tipo">
+        <option value="cookie">Persistente (cookie)</option>
+        <option value="jwt">Sin estado (JWT)</option>
+      </select>
+
+      <button type="submit">Entrar</button>
+    </form>
+
+    <p id="mensaje"></p>
+    <a href="/pagina-registro">Crear cuenta</a>
+  </div>
+
+  <script>
+    // 1. Buscamos los elementos de la página
+    const formulario = document.getElementById("formulario");
+    const mensaje = document.getElementById("mensaje");
+
+    // 1.5 Si ya hay una sesión iniciada, vamos directo al inicio
+    async function revisarSesion() {
+      const respuestaSesion = await fetch("/perfil-cookie");
+
+      if (respuestaSesion.status === 200) {
+        window.location.href = "/";
+      }
+    }
+
+    revisarSesion();
+
+    // 2. Cuando apretan el botón, hacemos esto
+    formulario.addEventListener("submit", async function (evento) { /// submit es el nombre del evento, cualquiera, async es una funcion de espera de la funcion 
+      evento.preventDefault(); /// prevenir l oque haria por defecto, prodefecto envia el formulario el navegador recarga la pagina y madna os datos el mismo con esto vos controlas el envio por los datos que se deben hacer
+
+      // 2.1 Leemos lo que escribió la persona
+      const correo = document.getElementById("correo").value; 
+      const contrasena = document.getElementById("contrasena").value;
+      const tipo = document.getElementById("tipo").value;
+
+      // 2.2 Pedimos el sello CSRF
+      const pedidoToken = await fetch("/token-csrf");
+      const datosToken = await pedidoToken.json();
+
+      // 2.3 Mandamos el login
+      const respuesta = await fetch("/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": datosToken.token,
+        },
+        body: JSON.stringify({
+          correo: correo,
+          contrasena: contrasena,
+          tipo: tipo,
+        }),
+      });
+
+      // 2.4 Mostramos lo que respondió el servidor
+      const texto = await respuesta.text();
+      mensaje.textContent = texto;
+
+      // 2.5 Si entró con cookie, lo llevamos a la página de inicio
+      if (respuesta.status === 200 && tipo === "cookie") {
+        window.location.href = "/";
+      }
+    });
+  </script>
+</body>
+</html>

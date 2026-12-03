@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- NAVEGADOR: formulario de registro -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro - PassPort</title>
+  <link rel="stylesheet" href="/01-estilos.css">
+</head>
+<body>
+  <div class="tarjeta">
+    <h2>Crear cuenta</h2>
+
+    <form id="formulario">
+      <label>Correo</label>
+      <input type="text" id="correo">
+
+      <label>Contraseña (mínimo 6 caracteres)</label>
+      <input type="password" id="contrasena">
+
+      <button type="submit">Registrarme</button>
+    </form>
+
+    <p id="mensaje"></p>
+    <a href="/pagina-login">Ya tengo cuenta</a>
+  </div>
+
+  <script>
+    // 1. Buscamos los elementos de la página
+    const formulario = document.getElementById("formulario");
+    const mensaje = document.getElementById("mensaje");
+
+    // 2. Cuando apretan el botón, hacemos esto
+    formulario.addEventListener("submit", async function (evento) {
+      // 2.1 Evitamos que la página se recargue
+      evento.preventDefault();
+
+      // 2.2 Leemos lo que escribió la persona
+      const correo = document.getElementById("correo").value;
+      const contrasena = document.getElementById("contrasena").value;
+
+      // 2.3 Pedimos el sello CSRF al servidor
+      const pedidoToken = await fetch("/token-csrf");
+      const datosToken = await pedidoToken.json();
+
+      // 2.4 Mandamos el registro, con el sello en el encabezado
+      const respuesta = await fetch("/registro", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": datosToken.token,
+        },
+        body: JSON.stringify({ correo: correo, contrasena: contrasena }),
+      });
+
+      // 2.5 Mostramos lo que respondió el servidor
+      const texto = await respuesta.text();
+      mensaje.textContent = texto;
+    });
+  </script>
+</body>
+</html>

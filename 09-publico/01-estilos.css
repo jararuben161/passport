@@ -1,0 +1,43 @@
+/* NAVEGADOR: estilos de las páginas */
+/* 1. Estilo general de la página */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f0f2f5;
+  display: flex;
+  justify-content: center;
+  padding-top: 60px;
+}
+
+/* 2. La tarjeta blanca donde está el formulario */
+.tarjeta {
+  background-color: white;
+  padding: 30px;
+  border-radius: 8px;
+  width: 300px;
+}
+
+/* 3. Los campos de texto */
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+/* 4. El botón */
+button {
+  width: 100%;
+  padding: 10px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* 5. El mensaje de respuesta */
+#mensaje {
+  margin-top: 15px;
+  word-break: break-all;
+}
